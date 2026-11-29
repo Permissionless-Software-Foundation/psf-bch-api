@@ -25,8 +25,7 @@ class PriceRESTController {
     // Bind functions
     this.root = this.root.bind(this)
     this.getBCHUSD = this.getBCHUSD.bind(this)
-    this.getPsffppWritePrice = this.getPsffppWritePrice.bind(this)
-    this.getPsfLiquidityPrice = this.getPsfLiquidityPrice.bind(this)
+    this.getPsffppSatsPerMb = this.getPsffppSatsPerMb.bind(this)
     this.handleError = this.handleError.bind(this)
   }
 
@@ -64,45 +63,25 @@ class PriceRESTController {
   }
 
   /**
-   * @api {get} /v6/price/psffpp Get the PSF price for writing to the PSFFPP
-   * @apiName GetPsffppWritePrice
+   * @api {get} /v6/price/psffpp Get the BCH pin price for the PSFFPP
+   * @apiName GetPsffppSatsPerMb
    * @apiGroup Price
    * @apiDescription Get the price to pin 1MB of content to the PSFFPP pinning
-   * network on IPFS. The price is denominated in PSF tokens.
+   * network on IPFS, denominated in satoshis per megabyte.
+   *
+   * **Breaking change:** this endpoint used to return the on-chain PSF-token
+   * write price as `{ writePrice }`. It now returns the BCH pin price as
+   * `{ satsPerMb }`. PSF tokens are no longer involved in PSFFPP pricing.
    *
    * @apiExample Example usage:
    * curl -X GET "https://api.fullstack.cash/v6/price/psffpp" -H "accept: application/json"
    *
-   * @apiSuccess {Number} writePrice The price in PSF tokens to write 1MB to PSFFPP
+   * @apiSuccess {Number} satsPerMb The price in satoshis to pin 1MB to PSFFPP
    */
-  async getPsffppWritePrice (req, res) {
+  async getPsffppSatsPerMb (req, res) {
     try {
-      const writePrice = await this.priceUseCases.getPsffppWritePrice()
-      return res.status(200).json({ writePrice })
-    } catch (err) {
-      return this.handleError(err, res)
-    }
-  }
-
-  /**
-   * @api {get} /v6/price/psf PSF token liquidity spot price (proxied)
-   * @apiName GetPsfLiquidityPrice
-   * @apiGroup Price
-   * @apiDescription Proxies GET /price from the PSF token liquidity app when
-   * `PSF_LIQUIDITY_PROXY_ENABLED` is true. Returns 503 when the proxy is disabled.
-   *
-   * @apiExample Example usage:
-   * curl -X GET "https://api.fullstack.cash/v6/price/psf" -H "accept: application/json"
-   *
-   * @apiSuccess {Number} usdPerBCH USD price per 1 BCH
-   * @apiSuccess {Number} bchBalance BCH balance (liquidity app)
-   * @apiSuccess {Number} tokenBalance Effective PSF token balance
-   * @apiSuccess {Number} usdPerToken USD price per 1 PSF token
-   */
-  async getPsfLiquidityPrice (req, res) {
-    try {
-      const payload = await this.priceUseCases.getPsfLiquidityPrice()
-      return res.status(200).json(payload)
+      const satsPerMb = await this.priceUseCases.getPsffppSatsPerMb()
+      return res.status(200).json({ satsPerMb })
     } catch (err) {
       return this.handleError(err, res)
     }

@@ -43,18 +43,15 @@ const basicAuthDefaults = {
   token: process.env.BASIC_AUTH_TOKEN || ''
 }
 
-const psfLiquidityUrlEnv = process.env.PSF_LIQUIDITY_URL
-const psfLiquidityProxyBaseUrl =
-  psfLiquidityUrlEnv !== undefined &&
-  psfLiquidityUrlEnv !== null &&
-  String(psfLiquidityUrlEnv).trim() !== ''
-    ? String(psfLiquidityUrlEnv).trim().replace(/\/$/, '')
-    : 'http://192.168.0.126:5000'
-
-const psfLiquidityProxyDefaults = {
-  enabled: normalizeBoolean(process.env.PSF_LIQUIDITY_PROXY_ENABLED, false),
-  baseUrl: psfLiquidityProxyBaseUrl
-}
+// Pin price for 1 MB of content on the PSFFPP pinning network, in satoshis.
+// Defaults to the Cash Box deployment rate so the endpoint never has to make
+// an outbound call to answer a price request.
+const DEFAULT_SATS_PER_MB = 5084
+const parsedSatsPerMb = Number(process.env.SATS_PER_MB)
+const satsPerMb =
+  Number.isFinite(parsedSatsPerMb) && parsedSatsPerMb > 0
+    ? Math.floor(parsedSatsPerMb)
+    : DEFAULT_SATS_PER_MB
 
 export default {
   // Server port
@@ -105,7 +102,8 @@ export default {
 
   basicAuth: basicAuthDefaults,
 
-  psfLiquidityProxy: psfLiquidityProxyDefaults,
+  // BCH pin price for the PSFFPP pinning network, in satoshis per megabyte.
+  satsPerMb,
 
   // Version
   version

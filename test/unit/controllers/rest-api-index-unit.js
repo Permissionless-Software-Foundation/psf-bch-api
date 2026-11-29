@@ -79,7 +79,7 @@ describe('#controllers/rest-api/index.js', () => {
       },
       price: {
         getBCHUSD: () => {},
-        getPsffppWritePrice: () => {}
+        getPsffppSatsPerMb: () => {}
       },
       rawtransactions: {
         decodeRawTransaction: () => {},
