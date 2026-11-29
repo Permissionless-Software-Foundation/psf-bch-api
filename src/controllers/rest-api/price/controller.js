@@ -25,7 +25,7 @@ class PriceRESTController {
     // Bind functions
     this.root = this.root.bind(this)
     this.getBCHUSD = this.getBCHUSD.bind(this)
-    this.getPsffppWritePrice = this.getPsffppWritePrice.bind(this)
+    this.getPsffppSatsPerMb = this.getPsffppSatsPerMb.bind(this)
     this.handleError = this.handleError.bind(this)
   }
 
@@ -63,21 +63,25 @@ class PriceRESTController {
   }
 
   /**
-   * @api {get} /v6/price/psffpp Get the PSF price for writing to the PSFFPP
-   * @apiName GetPsffppWritePrice
+   * @api {get} /v6/price/psffpp Get the BCH pin price for the PSFFPP
+   * @apiName GetPsffppSatsPerMb
    * @apiGroup Price
    * @apiDescription Get the price to pin 1MB of content to the PSFFPP pinning
-   * network on IPFS. The price is denominated in PSF tokens.
+   * network on IPFS, denominated in satoshis per megabyte.
+   *
+   * **Breaking change:** this endpoint used to return the on-chain PSF-token
+   * write price as `{ writePrice }`. It now returns the BCH pin price as
+   * `{ satsPerMb }`. PSF tokens are no longer involved in PSFFPP pricing.
    *
    * @apiExample Example usage:
    * curl -X GET "https://api.fullstack.cash/v6/price/psffpp" -H "accept: application/json"
    *
-   * @apiSuccess {Number} writePrice The price in PSF tokens to write 1MB to PSFFPP
+   * @apiSuccess {Number} satsPerMb The price in satoshis to pin 1MB to PSFFPP
    */
-  async getPsffppWritePrice (req, res) {
+  async getPsffppSatsPerMb (req, res) {
     try {
-      const writePrice = await this.priceUseCases.getPsffppWritePrice()
-      return res.status(200).json({ writePrice })
+      const satsPerMb = await this.priceUseCases.getPsffppSatsPerMb()
+      return res.status(200).json({ satsPerMb })
     } catch (err) {
       return this.handleError(err, res)
     }

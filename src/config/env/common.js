@@ -43,6 +43,16 @@ const basicAuthDefaults = {
   token: process.env.BASIC_AUTH_TOKEN || ''
 }
 
+// Pin price for 1 MB of content on the PSFFPP pinning network, in satoshis.
+// Defaults to the Cash Box deployment rate so the endpoint never has to make
+// an outbound call to answer a price request.
+const DEFAULT_SATS_PER_MB = 5084
+const parsedSatsPerMb = Number(process.env.SATS_PER_MB)
+const satsPerMb =
+  Number.isFinite(parsedSatsPerMb) && parsedSatsPerMb > 0
+    ? Math.floor(parsedSatsPerMb)
+    : DEFAULT_SATS_PER_MB
+
 export default {
   // Server port
   port: parseInt(process.env.PORT, 10) || 5942,
@@ -91,6 +101,9 @@ export default {
   x402: x402Defaults,
 
   basicAuth: basicAuthDefaults,
+
+  // BCH pin price for the PSFFPP pinning network, in satoshis per megabyte.
+  satsPerMb,
 
   // Version
   version

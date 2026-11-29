@@ -43,7 +43,7 @@ class PriceRouter {
 
     this.router.get('/', this.priceController.root)
     this.router.get('/bchusd', this.priceController.getBCHUSD)
-    this.router.get('/psffpp', this.priceController.getPsffppWritePrice)
+    this.router.get('/psffpp', this.priceController.getPsffppSatsPerMb)
 
     app.use(this.baseUrl, this.router)
   }

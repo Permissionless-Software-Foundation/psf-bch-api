@@ -15,7 +15,7 @@ describe('#price-router.js', () => {
 
     const uut = new PriceRouter({
       adapters: {},
-      useCases: { price: { getBCHUSD: () => {}, getPsffppWritePrice: () => {} } },
+      useCases: { price: { getBCHUSD: () => {}, getPsffppSatsPerMb: () => {} } },
       apiPrefix: '/v6'
     })
     uut.router = mockRouter

@@ -4,8 +4,6 @@
 
 // Global npm libraries
 import axios from 'axios'
-import SlpWallet from 'minimal-slp-wallet'
-import PSFFPP from 'psffpp'
 
 // Local libraries
 import wlogger from '../adapters/wlogger.js'
@@ -55,28 +53,24 @@ class PriceUseCases {
   }
 
   /**
-   * Get the PSF price for writing to the PSFFPP.
-   * Returns the price to pin 1MB of content to the PSFFPP pinning
-   * network on IPFS. The price is denominated in PSF tokens.
-   * @returns {Promise<number>} The write price in PSF tokens
+   * Get the BCH pin price for writing to the PSFFPP.
+   * Returns the price to pin 1MB of content to the PSFFPP pinning network on
+   * IPFS, denominated in satoshis per megabyte. The rate is operator-configured
+   * (SATS_PER_MB) rather than read from the chain or from the pin-service, so
+   * this endpoint stays cheap and available for public API consumers.
+   * @returns {Promise<number>} The pin price in satoshis per megabyte
    */
-  async getPsffppWritePrice () {
-    try {
-      const wallet = new SlpWallet(undefined, {
-        interface: 'rest-api',
-        restURL: this.config.restURL
-      })
-      await wallet.walletInfoPromise
+  async getPsffppSatsPerMb () {
+    const satsPerMb = this.config.satsPerMb
 
-      const psffpp = new PSFFPP({ wallet })
-
-      const writePrice = await psffpp.getMcWritePrice()
-
-      return writePrice
-    } catch (err) {
-      wlogger.error('Error in PriceUseCases.getPsffppWritePrice()', err)
+    if (typeof satsPerMb !== 'number' || !Number.isFinite(satsPerMb) || satsPerMb <= 0) {
+      const err = new Error('SATS_PER_MB is not configured with a usable value.')
+      err.status = 500
+      wlogger.error('Error in PriceUseCases.getPsffppSatsPerMb()', err)
       throw err
     }
+
+    return satsPerMb
   }
 }
 

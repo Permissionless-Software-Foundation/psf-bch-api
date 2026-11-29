@@ -37,6 +37,7 @@ These variables tell psf-bch-api where to find the back end services it depends 
 - `FULCRUM_API` - URL of the Fulcrum indexer REST API.
 - `SLP_INDEXER_API` - URL of the SLP Token Indexer REST API.
 - `LOCAL_RESTURL` - The REST API URL used internally for wallet operations. Default: `http://127.0.0.1:5942/v6/`
+- `SATS_PER_MB` - BCH pin price for the PSFFPP pinning network, in satoshis per megabyte. Served by `GET /v6/price/psffpp` as `{ "satsPerMb": ... }`. Default: `5084`
 
 ### Access Control Settings
 
@@ -252,6 +253,7 @@ All configuration values are read from environment variables (via the `.env` fil
 - `SLP_INDEXER_API` - SLP Token Indexer REST API URL.
 - `SLP_INDEXER_TIMEOUT_MS` - SLP Indexer API request timeout in ms. Default: `15000`
 - `LOCAL_RESTURL` - Internal REST URL for wallet operations. Default: `http://127.0.0.1:5942/v6/`
+- `SATS_PER_MB` - BCH pin price for the PSFFPP pinning network, in satoshis per megabyte. Served by `GET /v6/price/psffpp`. Default: `5084`
 - `IPFS_GATEWAY` - IPFS gateway hostname. Default: `p2wdb-gateway-678.fullstack.cash`
 - `X402_ENABLED` - Enable x402-bch payment middleware. Default: `true`
 - `SERVER_BCH_ADDRESS` - BCH address for x402 payments. Default: `bitcoincash:qqsrke9lh257tqen99dkyy2emh4uty0vky9y0z0lsr`

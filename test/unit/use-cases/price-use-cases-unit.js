@@ -19,7 +19,7 @@ describe('#price-use-cases.js', () => {
     mockAdapters = {}
 
     mockConfig = {
-      restURL: 'http://localhost:3000/v5/'
+      satsPerMb: 5084
     }
 
     // Mock axios
@@ -79,20 +79,34 @@ describe('#price-use-cases.js', () => {
     })
   })
 
-  describe('#getPsffppWritePrice()', () => {
-    it('should handle errors properly', async () => {
-      // Note: Full unit testing of getPsffppWritePrice is difficult due to dynamic imports
-      // of SlpWallet and PSFFPP. Integration tests should verify the full flow.
-      // This test verifies that errors are properly handled and propagated.
+  describe('#getPsffppSatsPerMb()', () => {
+    it('should return the configured sats/MB pin price', async () => {
+      const result = await uut.getPsffppSatsPerMb()
+
+      assert.equal(result, 5084)
+    })
+
+    it('should fail closed when config.satsPerMb is missing', async () => {
+      delete mockConfig.satsPerMb
+
       try {
-        // This will likely fail in unit test environment without proper setup
-        // but we verify error handling works correctly
-        await uut.getPsffppWritePrice()
-        // If it succeeds, that's also acceptable
+        await uut.getPsffppSatsPerMb()
+        assert.fail('Should have thrown an error')
       } catch (err) {
-        // Verify error is properly formatted
-        assert.isTrue(err instanceof Error)
-        // Verify error was logged (indirectly through wlogger)
+        assert.equal(err.status, 500)
+        assert.include(err.message, 'SATS_PER_MB')
+      }
+    })
+
+    it('should fail closed when config.satsPerMb is not a positive number', async () => {
+      mockConfig.satsPerMb = 0
+
+      try {
+        await uut.getPsffppSatsPerMb()
+        assert.fail('Should have thrown an error')
+      } catch (err) {
+        assert.equal(err.status, 500)
+        assert.include(err.message, 'SATS_PER_MB')
       }
     })
   })
